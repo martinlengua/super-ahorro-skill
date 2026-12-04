@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Súper Ahorro · tu boleta comparada</title>
+<style>
+  :root{
+    --desk:#e9e4d8; --paper:#fbf9f3; --ink:#15140f; --mut:#6d695d; --rule:#d5cfbf;
+    --hl:#d8ff3e; --hl-ink:#15140f; --win:#0c7a43; --lose:#b3261e; --dim:#a8a290;
+    --card:#fffdf7; --shadow:0 1px 0 rgba(21,20,15,.06),0 18px 40px -18px rgba(21,20,15,.35);
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --desk:#12110d; --paper:#f3efe4; --ink:#f4f1e7; --mut:#a49f90; --rule:#34312a;
+    --hl:#d8ff3e; --win:#57d795; --lose:#ff8a80; --dim:#5d594e; --card:#1c1a15;
+    --shadow:0 1px 0 rgba(255,255,255,.04),0 18px 40px -18px rgba(0,0,0,.8);
+  }}
+  :root[data-theme="dark"]{
+    --desk:#12110d; --paper:#f3efe4; --ink:#f4f1e7; --mut:#a49f90; --rule:#34312a;
+    --hl:#d8ff3e; --win:#57d795; --lose:#ff8a80; --dim:#5d594e; --card:#1c1a15;
+    --shadow:0 1px 0 rgba(255,255,255,.04),0 18px 40px -18px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.45 var(--sans);overflow-x:hidden}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 96px}
+  a{color:inherit}
+
+  /* ---------- barra superior */
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .stamp{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+  .stamp i{width:10px;height:10px;border-radius:50%;background:var(--hl);box-shadow:0 0 0 0 var(--hl);animation:ping 2.2s infinite}
+  @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hl) 80%,transparent)}70%,100%{box-shadow:0 0 0 12px transparent}}
+
+  /* ---------- portada */
+  .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:start;margin-top:28px}
+  h1{font:800 clamp(34px,6.4vw,76px)/.98 var(--sans);letter-spacing:-.035em;margin:0;text-wrap:balance}
+  h1 .w{display:inline-block;opacity:0;transform:translateY(.6em) rotate(2deg);filter:blur(6px)}
+  .on h1 .w{animation:word .7s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*70ms + 150ms)}
+  @keyframes word{to{opacity:1;transform:none;filter:none}}
+  .hl{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 62%/0% 62%;color:inherit;padding:0 .08em;margin:0 -.08em;border-radius:.08em}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hl.done{color:var(--hl-ink)}}
+  :root[data-theme="dark"] .hl.done{color:var(--hl-ink)}
+  .on .hl{animation:mark .65s cubic-bezier(.6,0,.2,1) forwards;animation-delay:var(--d,1.2s)}
+  @keyframes mark{to{background-size:100% 62%}}
+  .lede{font-size:clamp(16px,2vw,19px);color:var(--mut);max-width:46ch;margin:20px 0 0;opacity:0}
+  .on .lede{animation:fade .6s ease forwards 1.5s}
+  @keyframes fade{to{opacity:1}}
+
+  .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:30px;border-top:2px solid var(--ink)}
+  .trio>div{padding:14px 14px 0 0;opacity:0;transform:translateY(14px)}
+  .trio>div+div{padding-left:14px;border-left:1px dashed var(--rule)}
+  .on .trio>div{animation:rise .6s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*140ms + 1.7s)}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .trio b{display:block;white-space:nowrap;font:800 clamp(20px,2.9vw,34px)/1 var(--mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  .trio span{display:block;margin-top:8px;font-size:13px;color:var(--mut)}
+  .good{color:var(--win)} .bad{color:var(--lose)}
+
+  /* ---------- boleta que se imprime */
+  .printer{position:relative;justify-self:center;width:min(100%,340px)}
+  .slot{height:16px;border-radius:10px;background:#0d0c09;box-shadow:inset 0 3px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.12);position:relative;z-index:2}
+  .feed{overflow:hidden;margin:-8px 10px 0;filter:drop-shadow(0 22px 22px rgba(0,0,0,.28))}
+  .ticket{background:var(--paper);color:#15140f;font:12.5px/1.5 var(--mono);padding:22px 16px 30px;transform:translateY(-101%);
+    -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 9px repeat-x;
+    mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 9px repeat-x}
+  .on .ticket{animation:print 2.6s steps(26,end) forwards .3s}
+  @keyframes print{to{transform:none}}
+  .ticket h3{margin:0 0 2px;text-align:center;font:800 15px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .ticket .c{text-align:center;color:#6d695d;font-size:11px}
+  .ticket hr{border:0;border-top:1px dashed #b9b29f;margin:10px 0}
+  .tl{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+  .tl span:first-child{overflow:hidden;text-overflow:ellipsis}
+  .tl.tot{font-weight:800;font-size:15px}
+  .beam{position:absolute;left:4px;right:4px;top:14px;height:3px;background:var(--hl);box-shadow:0 0 18px 6px color-mix(in srgb,var(--hl) 70%,transparent);opacity:0;z-index:3;border-radius:2px;mix-blend-mode:multiply}
+  .on .beam{animation:scan 1.5s cubic-bezier(.5,0,.5,1) 3.0s 2 alternate}
+  @keyframes scan{0%{opacity:0;top:14px}8%{opacity:1}92%{opacity:1}100%{opacity:0;top:calc(100% - 12px)}}
+  .read{position:absolute;right:6px;bottom:-16px;transform:rotate(4deg) scale(0);background:var(--ink);color:var(--desk);font:700 11px/1 var(--mono);letter-spacing:.06em;padding:8px 10px;border-radius:6px;z-index:4}
+  .on .read{animation:pop .45s cubic-bezier(.3,1.6,.4,1) forwards 5.9s}
+  @keyframes pop{to{transform:rotate(4deg) scale(1)}}
+
+  /* ---------- secciones */
+  section{margin-top:72px}
+  .eyebrow{font:700 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:10px}
+  .eyebrow::after{content:"";flex:1;border-top:1px dashed var(--rule)}
+  h2{font:800 clamp(24px,3.6vw,38px)/1.05 var(--sans);letter-spacing:-.025em;margin:12px 0 6px;text-wrap:balance}
+  .sub{color:var(--mut);font-size:14.5px;max-width:70ch;margin:0}
+  .rv{opacity:0;transform:translateY(22px)}
+  .rv.on{animation:rise .7s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i,0)*90ms)}
+
+  /* ---------- carrera de barras */
+  .race{margin-top:22px;display:grid;gap:12px}
+  .lane{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+  .lane .name{font:700 14px/1.1 var(--sans)}
+  .lane .name small{display:block;font:500 11.5px/1.2 var(--mono);color:var(--mut);margin-top:3px}
+  .track{position:relative;height:46px;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--rule) calc(10% - 1px) 10%);overflow:hidden}
+  .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--dim);border-radius:8px;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;
+    font:800 16px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--desk);white-space:nowrap;transition:width 1.5s cubic-bezier(.16,.84,.3,1)}
+  .lane.me .fill{background:var(--ink)}
+  .lane.win .fill{background:var(--hl);color:var(--hl-ink)}
+  .lane.out{opacity:.55}
+  .lane.out .track{background:none;border:1px dashed var(--rule);display:flex;align-items:center;padding-left:12px;font:500 13px/1 var(--mono);color:var(--mut)}
+  .flag{display:inline-block;margin-left:6px;white-space:nowrap;font:700 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border-radius:4px;background:var(--hl);color:var(--hl-ink);vertical-align:middle}
+
+  /* ---------- carritos */
+  .carts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
+  .cart{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .cart.pick{border-color:var(--ink);outline:3px solid var(--hl);outline-offset:-1px}
+  .cart header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .cart h3{margin:0;font:800 22px/1 var(--sans);letter-spacing:-.02em}
+  .badge{font:700 10.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding:5px 7px;border-radius:5px;white-space:nowrap}
+  .b-ok{background:color-mix(in srgb,var(--win) 18%,transparent);color:var(--win)}
+  .b-you{background:color-mix(in srgb,var(--hl) 55%,transparent);color:var(--ink)}
+  .b-warn{background:color-mix(in srgb,var(--lose) 14%,transparent);color:var(--lose)}
+  .b-list{border:1px dashed var(--dim);color:var(--mut)}
+  .basket{height:74px;position:relative}
+  .basket svg{position:absolute;left:0;bottom:0;width:86px;height:64px;overflow:visible}
+  .basket .box{opacity:0;transform:translateY(-46px) rotate(-18deg);transform-box:fill-box;transform-origin:center}
+  .cart.on .box{animation:drop .55s cubic-bezier(.3,1.5,.5,1) forwards;animation-delay:calc(var(--k)*130ms + .25s)}
+  @keyframes drop{60%{opacity:1}to{opacity:1;transform:none}}
+  .cart.on .wheel{animation:roll 1s ease-out .2s}
+  @keyframes roll{from{transform:translateX(-40px)}to{transform:none}}
+  .basket .n{position:absolute;left:100px;bottom:8px;font:800 34px/1 var(--mono);letter-spacing:-.04em}
+  .basket .n small{display:block;font:500 12px/1.2 var(--sans);letter-spacing:0;color:var(--mut);margin-top:4px}
+  .cart p{margin:0;font-size:13.5px;color:var(--mut)}
+  .go{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;background:var(--ink);color:var(--desk);border-radius:10px;padding:13px 14px;font:700 15px/1 var(--sans);margin-top:auto;position:relative;overflow:hidden;transition:transform .15s}
+  .go:hover{transform:translateY(-2px)} .go:active{transform:none}
+  .go::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--hl) 65%,transparent) 50%,transparent 60%);transform:translateX(-120%)}
+  .cart.on .go::after{animation:sheen 2.8s ease-in-out 1.4s infinite}
+  @keyframes sheen{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+  .go span{position:relative;z-index:1}
+  .go:focus-visible,.replay:focus-visible,summary:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
+  .copy{background:none;border:1px solid var(--rule);color:inherit;border-radius:10px;padding:9px 12px;font:600 13px/1 var(--sans);cursor:pointer}
+  .copy:hover{border-color:var(--ink)}
+  details{font-size:13.5px}
+  summary{cursor:pointer;font-weight:600;padding:4px 0}
+  details ol{margin:8px 0 0;padding-left:20px;display:grid;gap:5px}
+  details a{text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:3px}
+
+  /* ---------- tabla */
+  .wrap{overflow-x:auto;margin-top:22px;border:1px solid var(--rule);border-radius:16px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+  th,td{padding:11px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  th{font:700 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);position:sticky;top:0;background:var(--card)}
+  td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  tbody tr{opacity:0;transform:translateX(-14px)}
+  .wrap.on tbody tr{animation:slide .5s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*38ms)}
+  @keyframes slide{to{opacity:1;transform:none}}
+  td .d{display:block;font:500 11.5px/1.3 var(--mono);color:var(--mut);margin-top:3px}
+  td a{text-decoration:none;border-bottom:1px solid var(--dim)}
+  td a.best{display:inline-block;background:var(--hl);color:var(--hl-ink);font-weight:800;line-height:1;padding:4px 7px;margin:-4px -7px -4px 0;border-radius:5px;border-bottom:0}
+  .tag{display:block;font:600 10.5px/1.2 var(--mono);letter-spacing:.04em;color:var(--mut);margin-top:3px}
+  .na{color:var(--dim)}
+
+  .notes{margin:18px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px;display:grid;gap:6px;max-width:80ch}
+  .replay{position:fixed;right:16px;bottom:16px;z-index:9;border:0;border-radius:99px;background:var(--ink);color:var(--desk);font:700 13px/1 var(--sans);padding:13px 16px;cursor:pointer;box-shadow:var(--shadow)}
+
+  @media (max-width:820px){.hero{grid-template-columns:1fr}.printer{order:-1;width:min(100%,300px)}}
+  @media (max-width:520px){.trio{grid-template-columns:1fr;border-top:0}.trio>div,.trio>div+div{padding:14px 0;border-left:0;border-top:2px solid var(--ink)}.lane{grid-template-columns:1fr;gap:6px}.fill{font-size:13px}.read{right:6px}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    h1 .w,.lede,.trio>div,.rv,tbody tr,.basket .box{opacity:1;transform:none;filter:none}
+    .ticket{transform:none}.hl{background-size:100% 62%}.read{transform:rotate(4deg)}.beam{display:none}.replay{display:none}
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<button class="replay" id="replay" type="button">↻ Repetir animación</button>
+<script>
+const D = /*__DATOS__*/null;
+const S = x => x == null ? "—" : "S/ " + Number(x).toLocaleString("es-PE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const E = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const ET = {exacta: "exacta", equivalente: "equivalente", alternativa: "alternativa"};
+const app = document.getElementById("app");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Titular: cada palabra entra por separado; lo que va entre [[ ]] se resalta con marcador.
+function headline(txt) {
+  let i = 0, d = 0;
+  return txt.split(/(\[\[.*?\]\])/).map(part => {
+    const m = part.match(/^\[\[(.*)\]\]$/);
+    const words = (m ? m[1] : part).trim().split(/\s+/).filter(Boolean).map(w => `<span class="w" style="--i:${i++}">${E(w)}</span>`).join(" ");
+    if (!m) return words;
+    return `<span class="hl" style="--d:${(i * 0.07 + 0.75 + d++ * 0.25).toFixed(2)}s">${words}</span>`;
+  }).join(" ");
+}
+
+function build() {
+  if (!D) { app.innerHTML = "<p>Sin datos. Este archivo es la plantilla; el reporte se genera con <code>super.py cotizar</code>.</p>"; return; }
+  const c = D.comp, T = Object.keys(c.tiendas), cc = c.cesta_comparable, o = c.origen, items = D.boleta.items, carts = D.carritos || {};
+  const orden = cc ? Object.entries(cc.totales).sort((a, b) => a[1] - b[1]) : [];
+  const gap = orden.length > 1 ? orden[1][1] - orden[0][1] : null;
+  let title, lede, trio;
+
+  if (cc && !cc.origen_gana) {
+    title = `La misma compra salía [[${S(cc.ahorro)} menos]] en ${cc.ganador_nombre}`;
+    lede = `Comparamos ${cc.n_items} de los ${cc.de} productos de tu boleta: los que están en todas las tiendas con suficiente surtido.`;
+    trio = [[cc.original, `pagaste en ${o.supermercado}`, ""], [cc.total_ganador, `hoy en ${cc.ganador_nombre}`, "good"], [cc.ahorro, `de ahorro · ${cc.ahorro_pct.toFixed(1)} %`, "good"]];
+  } else if (cc) {
+    title = `Compraste bien: [[ninguna tienda]] le gana a tu boleta`;
+    lede = `Comparamos ${cc.n_items} de los ${cc.de} productos de tu boleta de ${o.supermercado}. La opción más barata hoy es ${cc.ganador_nombre}.`
+      + (gap != null && gap > 0.005 ? ` Entre tiendas, ${cc.ganador_nombre} sale ${S(gap)} más barato que ${c.tiendas[orden[1][0]].nombre}.` : "");
+    trio = [[cc.original, `pagaste el ${o.fecha}`, ""], [cc.total_ganador, `hoy en ${cc.ganador_nombre}`, ""], [cc.total_ganador - cc.original, "más caro que tu boleta", "bad"]];
+  } else {
+    title = `No hay suficientes productos en común para [[declarar ganador]]`;
+    lede = `Ninguna tienda encontró al menos el ${Math.round(c.cobertura_minima * 100)} % de tu boleta.`;
+    trio = [[o.total_boleta, `total de tu boleta`, ""]];
+  }
+
+  let h = `<div class="top"><span class="stamp"><i></i>Súper Ahorro</span><span>${E(c.consultado)}</span></div>
+  <div class="hero" id="hero">
+    <div>
+      <h1>${headline(title)}</h1>
+      <p class="lede">${E(lede)}</p>
+      <div class="trio">${trio.map((t, i) => `<div style="--i:${i}"><b class="${t[2]}" data-count="${t[0]}">${S(0)}</b><span>${E(t[1])}</span></div>`).join("")}</div>
+    </div>
+    <div class="printer" aria-label="Tu boleta">
+      <div class="slot"></div><div class="beam"></div><div class="read">${items.length} productos leídos ✓</div>
+      <div class="feed"><div class="ticket">
+        <h3>${E(o.supermercado)}</h3><div class="c">boleta del ${E(o.fecha)}</div><hr>
+        ${items.slice(0, 11).map(it => `<div class="tl"><span>${E(it.descripcion_boleta)}</span><span>${Number(it.total).toFixed(2)}</span></div>`).join("")}
+        ${items.length > 11 ? `<div class="c">··· y ${items.length - 11} más ···</div>` : ""}
+        <hr><div class="tl tot"><span>TOTAL</span><span>${S(o.total_boleta)}</span></div>
+      </div></div>
+    </div>
+  </div>`;
+
+  // Carrera
+  if (cc) {
+    const max = Math.max(cc.original, ...Object.values(cc.totales));
+    h += `<section><div class="eyebrow rv">La misma cesta, tienda por tienda</div>
+      <h2 class="rv">${cc.n_items} productos idénticos, precios de hoy</h2>
+      <p class="sub rv">La barra negra es lo que pagaste. Las demás, lo que cuesta esa misma cesta online ahora.</p>
+      <div class="race rv" id="race">
+      <div class="lane me"><div class="name">Tu boleta<small>${E(o.supermercado)} · ${E(o.fecha)}</small></div><div class="track"><div class="fill" data-w="${100 * cc.original / max}" data-count="${cc.original}">${S(0)}</div></div></div>`;
+    orden.forEach(([t, v], k) => {
+      const win = k === 0;
+      h += `<div class="lane ${win ? "win" : ""}"><div class="name">${E(c.tiendas[t].nombre)}${win ? `<span class="flag">más barata</span>` : ""}<small>${c.tiendas[t].encontrados}/${c.tiendas[t].de} productos</small></div><div class="track"><div class="fill" data-w="${100 * v / max}" data-count="${v}">${S(0)}</div></div></div>`;
+    });
+    c.excluidas.forEach(t => {
+      h += `<div class="lane out"><div class="name">${E(c.tiendas[t].nombre)}<small>${c.tiendas[t].encontrados}/${c.tiendas[t].de} productos</small></div><div class="track">fuera de carrera: tiene muy pocos productos de tu boleta</div></div>`;
+    });
+    h += `</div></section>`;
+  }
+
+  // Carritos
+  const ready = T.filter(t => carts[t]);
+  if (ready.length) {
+    const rank = t => { const k = carts[t]; return k.tipo_entrega === "carrito_funcional" ? 0 : k.enlace ? 1 : 2; };
+    ready.sort((a, b) => rank(a) - rank(b) || c.tiendas[b].encontrados - c.tiendas[a].encontrados);
+    h += `<section id="carritos"><div class="eyebrow rv">Tu carrito, listo</div>
+      <h2 class="rv">Un clic y la compra ya está armada</h2>
+      <p class="sub rv">El enlace agrega los productos a tu carrito en la tienda. Tú eliges la entrega y pagas; aquí no se paga nada.</p><div class="carts">`;
+    ready.forEach((t, i) => {
+      const k = carts[t], n = k.productos.length, v = k.verificacion;
+      let badge, note, cta = "";
+      if (k.tipo_entrega === "carrito_funcional") { badge = `<span class="badge b-ok">Verificado</span>`; note = `Probado en una sesión nueva: ${v.items_en_carrito} de ${v.items_esperados} productos, subtotal ${S(v.subtotal_carrito)}.`; }
+      else if (k.tipo_entrega === "carrito_con_diferencias") { badge = `<span class="badge b-warn">Con diferencias</span>`; note = E(v.diferencias.join("; ")); }
+      else if (k.enlace) { badge = `<span class="badge b-you">Inicia sesión primero</span>`; note = `Esta tienda pide iniciar sesión antes de armar el carrito. Entra a tu cuenta, abre el enlace y revisa que estén todos los productos.`; }
+      else { badge = `<span class="badge b-list">Solo lista</span>`; note = `Esta tienda no permite armar el carrito por enlace. Abre cada producto y agrégalo.`; }
+      if (k.enlace) cta = `<a class="go" href="${E(k.enlace)}" target="_blank" rel="noopener"><span>Abrir carrito en ${E(c.tiendas[t].nombre)}</span><span>→</span></a>
+        <button class="copy" type="button" data-copy="${E(k.enlace)}">Copiar enlace</button>`;
+      const boxes = [0, 1, 2, 3].map(j => `<rect class="box" style="--k:${j}" x="${24 + j * 12}" y="${j % 2 ? 6 : 14}" width="11" height="${j % 2 ? 22 : 14}" rx="2" fill="${j === 1 ? "var(--hl)" : "currentColor"}" ${j === 1 ? 'stroke="currentColor" stroke-width="1.5"' : ""}/>`).join("");
+      h += `<article class="cart rv ${i === 0 && k.tipo_entrega === "carrito_funcional" ? "pick" : ""}" style="--i:${i}">
+        <header><h3>${E(c.tiendas[t].nombre)}</h3>${badge}</header>
+        <div class="basket"><svg viewBox="0 0 86 64" fill="none" aria-hidden="true">${boxes}
+          <path d="M4 8h10l9 32h44l8-24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="wheel"><circle cx="30" cy="54" r="5" fill="currentColor"/><circle cx="62" cy="54" r="5" fill="currentColor"/></g></svg>
+          <div class="n"><span data-int="${n}">0</span><small>de ${c.tiendas[t].de} productos de tu boleta</small></div></div>
+        <p>${note}</p>${cta}
+        <details ${k.enlace ? "" : "open"}><summary>Ver los ${n} productos</summary><ol>${k.productos.map(p => `<li><a href="${E(p.url)}" target="_blank" rel="noopener">${E(p.nombre)}</a> × ${E(p.cantidad)}</li>`).join("")}</ol></details>
+      </article>`;
+    });
+    h += `</div></section>`;
+  }
+
+  // Tabla
+  h += `<section><div class="eyebrow rv">Producto por producto</div><h2 class="rv">Dónde está más barato cada cosa</h2>
+    <p class="sub rv">Resaltado: el menor precio de hoy entre las tiendas. Cada precio lleva a la página del producto.</p>
+    <div class="wrap" id="tabla"><table><thead><tr><th>Producto</th><th class="n">Pagaste</th>${T.map(t => `<th class="n">${E(c.tiendas[t].nombre)}</th>`).join("")}</tr></thead><tbody>`;
+  items.forEach((it, i) => {
+    const fs = c.filas[it.n], vals = T.map(t => fs[t]).filter(f => f.clase === "exacta" || f.clase === "equivalente").map(f => f.total);
+    const min = vals.length ? Math.min(...vals) : null;
+    const nombre = [it.producto, it.marca, it.presentacion].filter(Boolean).join(" · ") || it.descripcion_boleta;
+    h += `<tr style="--i:${i}"><td>${E(nombre)}<span class="d">${E(it.descripcion_boleta)} · × ${E(it.cantidad)}</span></td><td class="n">${Number(it.total).toFixed(2)}</td>`;
+    for (const t of T) {
+      const f = fs[t];
+      if (f.clase === "no_disponible") h += `<td class="n na" title="${E(f.nota || "No disponible")}">—</td>`;
+      else h += `<td class="n"><a href="${E(f.url)}" target="_blank" rel="noopener" class="${vals.length > 1 && f.total === min && f.clase !== "alternativa" ? "best" : ""}" title="${E(f.nombre)}">${Number(f.total).toFixed(2)}</a>${f.clase !== "exacta" ? `<span class="tag">${ET[f.clase]}</span>` : ""}</td>`;
+    }
+    h += `</tr>`;
+  });
+  h += `<tr style="--i:${items.length}"><td><b>Encontrados</b></td><td class="n">${items.length}</td>${T.map(t => `<td class="n">${c.tiendas[t].encontrados}/${c.tiendas[t].de}</td>`).join("")}</tr></tbody></table></div>
+    <ul class="notes rv">
+      <li>Precios online en soles, consultados el ${E(c.consultado)}. Entrega en ubigeo ${E(c.ubigeo || "no indicado")}. En tienda física pueden variar.</li>
+      <li>No incluye descuentos que exigen tarjeta de la tienda ni el costo de envío.</li>
+      <li>"Equivalente": mismo producto con una diferencia menor de presentación o de código. Las "alternativas" no entran en los totales.</li>
+      ${c.avisos.map(a => `<li>${E(a)}</li>`).join("")}
+    </ul></section>`;
+  app.innerHTML = h;
+}
+
+function count(el, ms) {
+  const to = Number(el.dataset.count ?? el.dataset.int), int = el.dataset.int != null;
+  if (still) { el.textContent = int ? to : S(to); return; }
+  const t0 = performance.now();
+  (function tick(t) {
+    const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 4), v = to * e;
+    el.textContent = int ? Math.round(v) : S(v);
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+let io;
+function play() {
+  build();
+  if (!D) return;
+  if (io) io.disconnect();
+  const hero = document.getElementById("hero");
+  requestAnimationFrame(() => {
+    hero.classList.add("on");
+    hero.querySelectorAll("[data-count]").forEach((el, i) => setTimeout(() => count(el, 1400), still ? 0 : 1800 + i * 140));
+    hero.querySelectorAll(".hl").forEach(el => el.addEventListener("animationend", () => el.classList.add("done"), {once: true}));
+    if (still) hero.querySelectorAll(".hl").forEach(el => el.classList.add("done"));
+  });
+  io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target; io.unobserve(el); el.classList.add("on");
+    if (el.id === "race") el.querySelectorAll(".fill").forEach((f, i) => setTimeout(() => { f.style.width = f.dataset.w + "%"; count(f, 1500); }, still ? 0 : 250 + i * 220));
+    el.querySelectorAll("[data-int]").forEach(n => setTimeout(() => count(n, 900), still ? 0 : 500));
+  }), {threshold: 0.18});
+  document.querySelectorAll(".rv,.wrap").forEach(el => io.observe(el));
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const done = () => { const t = b.textContent; b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = t, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => {});
+});
+document.getElementById("replay").addEventListener("click", () => { scrollTo({top: 0}); play(); });
+play();
+</script>
+</body>
+</html>
