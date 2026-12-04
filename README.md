@@ -1,6 +1,6 @@
 # super-ahorro
 
-Un skill de Claude que toma tu boleta de supermercado y te dice cuánto te costaría hoy la misma compra en Wong, Metro, Plaza Vea, Tottus y Vivanda. Busca los mismos productos en cada tienda, compara solo lo comparable y te deja el carrito armado para que tú pagues.
+Un skill para Claude, Codex y ChatGPT que toma tu boleta de supermercado y te dice cuánto te costaría hoy la misma compra en Wong, Metro, Plaza Vea, Tottus y Vivanda. Busca los mismos productos en cada tienda, compara solo lo comparable y te deja el carrito armado para que tú pagues.
 
 El resultado es una página animada con el veredicto, la comparación producto por producto y los enlaces de carrito, más un resumen con todas las cifras y sus fuentes.
 
@@ -8,27 +8,43 @@ Hecho por [@martinenlasnubes](https://www.instagram.com/martinenlasnubes).
 
 ## Qué necesitas
 
-- [Claude Code](https://claude.com/claude-code) (o Claude Cowork).
+- Un agente que pueda ejecutar código en tu computadora: [Claude Code](https://claude.com/claude-code), Claude Cowork, o Codex / la app de escritorio de ChatGPT.
 - Python 3.9 o superior. No hay que instalar paquetes.
 - Internet, para consultar los precios de las tiendas.
-- Opcional: la extensión Claude in Chrome, para armar el carrito en las tiendas que no lo permiten por enlace.
+- Opcional: un navegador que el agente pueda manejar (por ejemplo la extensión Claude in Chrome), para armar el carrito en las tiendas que no lo permiten por enlace.
 
 ## Instalación
+
+**Claude Code**
 
 ```bash
 git clone https://github.com/martinlengua/super-ahorro-skill.git
 cp -r super-ahorro-skill/super-ahorro ~/.claude/skills/
 ```
 
+**Codex y ChatGPT (app de escritorio)**
+
+Usan el mismo formato de skill; solo cambia la carpeta:
+
+```bash
+git clone https://github.com/martinlengua/super-ahorro-skill.git
+mkdir -p ~/.agents/skills
+cp -r super-ahorro-skill/super-ahorro ~/.agents/skills/
+```
+
+**Cualquier otro agente (opencode, Gemini CLI, Cursor…)**
+
+Clona el repositorio y abre el agente dentro de la carpeta. El archivo [`AGENTS.md`](AGENTS.md) le indica qué leer y qué reglas seguir; no hay nada que instalar.
+
 ## Cómo se usa
 
-Abre Claude Code y escribe:
+Abre tu agente y escribe:
 
 ```
 /super-ahorro
 ```
 
-o simplemente: "compara mi boleta del súper".
+En Codex el skill se invoca con `$super-ahorro`. En cualquiera de ellos también sirve pedirlo con tus palabras: "compara mi boleta del súper".
 
 **Lo primero que hace el skill es pedirte la boleta.** Le pasas una foto, una captura o el PDF que te envió la tienda, y tu distrito de entrega. No necesitas saber nada técnico. Si adjuntas la boleta desde el inicio, se salta la pregunta y empieza.
 
@@ -78,7 +94,8 @@ El enlace de carrito agrega los productos al carrito que ya tengas en esa tienda
 - Los totales no incluyen el costo de envío ni los descuentos que exigen tarjeta de la tienda; cuando la tienda los publica, se muestran aparte.
 - Las marcas propias (Home Care, Bell's, Cuisine & Co, Tottus) solo existen en su cadena, así que una boleta con muchas de ellas tendrá pocos productos comparables.
 - Frutas, verduras y carnes al peso se comparan como "equivalentes" cuando son la misma variedad; no son el mismo producto empacado.
-- Probado en Claude Code sobre Linux. No está probado dentro de Claude.ai, donde el código podría no tener salida a internet.
+- Probado de punta a punta en Claude Code sobre Linux. En Codex está comprobado que arranca y pide la boleta (ver abajo); el flujo completo no se ha corrido ahí.
+- No sirve en el chat web de ChatGPT ni en Claude.ai tal cual: ahí el código corre en un entorno sin salida a internet y no puede consultar las tiendas. Necesitas un agente que ejecute código en tu computadora.
 - Las tiendas pueden cambiar su web en cualquier momento. Lo que se comprobó de cada una y cómo se consulta está en [`super-ahorro/references/plataformas.md`](super-ahorro/references/plataformas.md).
 
 ## Uso responsable

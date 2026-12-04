@@ -1,6 +1,6 @@
 ---
 name: super-ahorro
-description: Compara una boleta de supermercado peruana contra los precios online de Wong, Metro, Plaza Vea, Tottus y Vivanda. A partir de la foto de la boleta, Claude extrae los productos, busca los mismos productos en cada tienda, calcula cuánto habría costado la misma compra y cuánto se ahorra, y arma un carrito listo para pagar (enlace directo en Metro y Plaza Vea). Úsalo cuando el usuario adjunte o mencione una boleta, ticket o compra de supermercado, pregunte dónde le sale más barato el súper, quiera comparar precios entre supermercados de Perú o repetir su compra online.
+description: Compara una boleta de supermercado peruana contra los precios online de Wong, Metro, Plaza Vea, Tottus y Vivanda. A partir de la foto de la boleta, extrae los productos, busca los mismos productos en cada tienda, calcula cuánto habría costado la misma compra y cuánto se ahorra, y arma un carrito listo para pagar (enlace directo en Metro y Plaza Vea). Úsalo cuando el usuario adjunte o mencione una boleta, ticket o compra de supermercado, pregunte dónde le sale más barato el súper, quiera comparar precios entre supermercados de Perú o repetir su compra online.
 ---
 
 # Súper Ahorro: tu boleta contra los cinco supermercados
@@ -64,7 +64,7 @@ Mostrar al usuario la tabla extraída y pedirle el distrito de entrega (ubigeos 
 SUPER candidatos ~/SuperAhorro/<fecha>/boleta.json --out ~/SuperAhorro/<fecha>
 ```
 
-Tarda cerca de un minuto por cada 10 productos. Si el script no tiene salida a internet (pasa en algunos entornos de Claude), decirlo y usar el navegador del usuario o la búsqueda web para consultar las mismas páginas; los enlaces de búsqueda están en `references/plataformas.md`.
+Tarda cerca de un minuto por cada 10 productos. Si el script no tiene salida a internet (pasa en algunos entornos), decirlo y usar el navegador del usuario o la búsqueda web para consultar las mismas páginas; los enlaces de búsqueda están en `references/plataformas.md`.
 
 ## 3. Decidir las coincidencias
 
@@ -112,7 +112,7 @@ Qué se puede entregar en cada tienda (comprobado el 3/12/2026, detalle en `refe
 | Tienda | Qué se entrega |
 |---|---|
 | Metro, Plaza Vea | **Carrito funcional por enlace.** El script abre el enlace en una sesión limpia y comprueba productos y cantidades (`tipo_entrega: carrito_funcional`). Entregar el enlace solo si la verificación no reporta diferencias. |
-| Tottus | El carrito vive en el navegador de quien lo arma. Con Claude in Chrome y permiso del usuario: abrir cada enlace de producto, pulsar "Agregar al Carro", ajustar la cantidad y al final leer el carrito para comprobarlo. Sin navegador: entregar la lista de enlaces y decir que es una lista. |
+| Tottus | El carrito vive en el navegador de quien lo arma. Con un navegador que el agente pueda manejar (por ejemplo Claude in Chrome) y permiso del usuario: abrir cada enlace de producto, pulsar "Agregar al Carro", ajustar la cantidad y al final leer el carrito para comprobarlo. Sin navegador: entregar la lista de enlaces y decir que es una lista. |
 | Wong | El sitio pide iniciar sesión antes de agregar, así que el script no puede verificar el enlace (`tipo_entrega: enlace_no_verificado`). Entregar el enlace diciendo eso y pedirle al usuario que lo abra y confirme qué cargó. Un usuario confirmó el 3/12/2026 que un enlace de 20 productos le funcionó. |
 | Vivanda | Pide el correo antes de agregar. El usuario se identifica por su cuenta; recién entonces se pueden agregar los productos desde su navegador. Sin eso: lista de enlaces. |
 
